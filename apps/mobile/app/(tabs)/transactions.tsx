@@ -25,12 +25,14 @@ import { NemoCard } from '../../src/components/ui/NemoCard';
 import { NemoInput } from '../../src/components/ui/NemoInput';
 import { DataBadge, StateView } from '../../src/components/ui/StateView';
 import { financeService } from '../../src/services/financeService';
+import { useKeyboardInset } from '../../src/hooks/useKeyboardInset';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 import { formatCurrency, formatShortDate, toIsoDateInput } from '../../src/utils/format';
 
 export default function TransactionsScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const keyboardInset = useKeyboardInset();
 
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'INCOME' | 'EXPENSE'>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
@@ -321,9 +323,12 @@ export default function TransactionsScreen() {
 
       {/* Add / Edit Transaction Modal */}
       <Modal visible={modalVisible} animationType="slide" transparent>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardInset }]}>
           <View style={styles.modalSheet}>
-            <ScrollView keyboardShouldPersistTaps="handled">
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ paddingBottom: spacing.xl }}
+            >
               <Text style={styles.modalTitle}>
                 {editingId ? 'Edit' : 'Add'} {formMode === 'INCOME' ? 'Income' : 'Expense'}
               </Text>

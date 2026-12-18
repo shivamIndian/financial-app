@@ -19,6 +19,7 @@ import { StateView } from '../../src/components/ui/StateView';
 import { authService } from '../../src/services/authService';
 import { financeService } from '../../src/services/financeService';
 import { registerForPushNotificationsAsync } from '../../src/services/notificationsHelper';
+import { useKeyboardInset } from '../../src/hooks/useKeyboardInset';
 import { useAuthStore } from '../../src/store/authStore';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 
@@ -26,6 +27,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const keyboardInset = useKeyboardInset();
 
   const profileQuery = useQuery({
     queryKey: ['profile'],
@@ -134,7 +136,11 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: spacing.lg + keyboardInset }]}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <Text style={styles.title}>Profile & Settings</Text>
 
         {/* Profile Information */}

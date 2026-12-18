@@ -1,4 +1,7 @@
+import { Platform } from 'react-native';
+import { File, UploadType } from 'expo-file-system';
 import type {
+  ApiResponse,
   BudgetSummaryDto,
   ConversationDto,
   DashboardSummaryDto,
@@ -9,7 +12,8 @@ import type {
   StatementUploadResultDto,
   TransactionItemDto,
 } from '@nemo/shared';
-import { apiRequest } from './api';
+import { useAuthStore } from '../store/authStore';
+import { API_BASE_URL, ApiClientError, apiRequest, attemptTokenRefresh } from './api';
 
 export interface NotificationPrefsDto {
   id: string;
@@ -114,6 +118,89 @@ export const financeService = {
       body: formData,
       isFormData: true,
     }),
+
+  uploadStatementFile: async (input: {
+    uri: string;
+    name: string;
+    mimeType?: string;
+    webFile?: unknown;
+    onProgress?: (pct: number) => void;
+  }): Promise<StatementUploadResultDto> => {
+    if (Platform.OS === 'web') {
+      const formData = new FormData();
+      if (input.webFile) {
+        formData.append('file', input.webFile as Blob);
+      } else {
+        const res = await fetch(input.uri);
+        const blob = await res.blob();
+        formData.append('file', blob, input.name || 'statement.pdf');
+      }
+      input.onProgress?.(60);
+      return apiRequest<StatementUploadResultDto>('/statements/upload', {
+        method: 'POST',
+        body: formData,
+        isFormData: true,
+      });
+    }
+
+    const file = new File(input.uri);
+    const filename = input.name?.toLowerCase().endsWith('.pdf')
+      ? input.name
+      : `${input.name || 'statement'}.pdf`;
+
+    const runMultipart = async (token: string | null) => {
+      return file.upload(`${API_BASE_URL}/statements/upload`, {
+        httpMethod: 'POST',
+        uploadType: UploadType.MULTIPART,
+        fieldName: 'file',
+        mimeType: input.mimeType || 'application/pdf',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        onProgress: ({ bytesSent, totalBytes }) => {
+          if (totalBytes > 0) {
+            input.onProgress?.(Math.min(85, Math.max(15, Math.round((bytesSent / totalBytes) * 85))));
+          }
+        },
+      });
+    };
+
+    try {
+      let token = useAuthStore.getState().accessToken;
+      let uploadRes = await runMultipart(token);
+
+      if (uploadRes.status === 401) {
+        token = await attemptTokenRefresh();
+        if (token) {
+          uploadRes = await runMultipart(token);
+        }
+      }
+
+      const parsed = JSON.parse(uploadRes.body) as ApiResponse<StatementUploadResultDto>;
+      if (uploadRes.status >= 200 && uploadRes.status < 300 && parsed.success) {
+        return parsed.data;
+      }
+      const errInfo = !parsed.success ? parsed.error : undefined;
+      throw new ApiClientError(
+        errInfo?.message || `Upload failed (${uploadRes.status})`,
+        uploadRes.status,
+        errInfo?.code || 'UPLOAD_ERROR',
+      );
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        throw err;
+      }
+      // Fallback: read file as base64 and send over standard JSON endpoint
+      input.onProgress?.(55);
+      const contentBase64 = await file.base64();
+      input.onProgress?.(80);
+      return apiRequest<StatementUploadResultDto>('/statements/upload-base64', {
+        method: 'POST',
+        body: {
+          filename,
+          contentBase64,
+        },
+      });
+    }
+  },
 
   confirmStatement: (
     statementId: string,

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -25,6 +26,7 @@ import { NemoInput } from '../../src/components/ui/NemoInput';
 import { StateView } from '../../src/components/ui/StateView';
 import { financeService } from '../../src/services/financeService';
 import { authService } from '../../src/services/authService';
+import { useKeyboardInset } from '../../src/hooks/useKeyboardInset';
 import { useAuthStore } from '../../src/store/authStore';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 
@@ -77,6 +79,7 @@ export default function FinancialOnboardingScreen() {
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [step, setStep] = useState(0);
+  const keyboardInset = useKeyboardInset();
 
   // Voice-assisted mode
   const [voiceMode, setVoiceMode] = useState(false);
@@ -327,7 +330,18 @@ export default function FinancialOnboardingScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={{ flex: 1 }}
+      >
+        <ScrollView
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingBottom: spacing.xl + keyboardInset + 40 },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+        >
         {/* Top Progress + Voice Mode Toggle */}
         <View style={styles.topRow}>
           <Text style={styles.stepIndicator}>
@@ -663,6 +677,7 @@ export default function FinancialOnboardingScreen() {
           )}
         </View>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

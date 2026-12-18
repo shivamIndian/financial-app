@@ -18,6 +18,7 @@ import type { NemoChatMessageDto, NemoState } from '@nemo/shared';
 import { NemoMascot } from '../../src/components/nemo/NemoMascot';
 import { DataBadge } from '../../src/components/ui/StateView';
 import { financeService } from '../../src/services/financeService';
+import { useKeyboardInset } from '../../src/hooks/useKeyboardInset';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 
 const SUGGESTED_QUESTIONS = [
@@ -33,6 +34,9 @@ const SUGGESTED_QUESTIONS = [
 export default function NemoAiScreen() {
   const queryClient = useQueryClient();
   const scrollRef = useRef<any>(null);
+  const keyboardInset = useKeyboardInset();
+  const baseHeightRef = useRef<number>(0);
+  const [didResizeWindow, setDidResizeWindow] = useState(false);
 
   const [activeConversationId, setActiveConversationId] = useState<string | undefined>(undefined);
   const [messages, setMessages] = useState<NemoChatMessageDto[]>([]);
@@ -179,7 +183,18 @@ export default function NemoAiScreen() {
   const isDemoMode = aiStatusQuery.data?.isDemoMode ?? true;
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView
+      style={styles.safe}
+      onLayout={(e) => {
+        const h = e.nativeEvent.layout.height;
+        if (keyboardInset === 0) {
+          baseHeightRef.current = Math.max(baseHeightRef.current, h);
+          setDidResizeWindow(false);
+        } else if (baseHeightRef.current > 0) {
+          setDidResizeWindow(baseHeightRef.current - h > 100);
+        }
+      }}
+    >
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
@@ -303,7 +318,14 @@ export default function NemoAiScreen() {
         </ScrollView>
 
         {/* Composer */}
-        <View style={styles.composer}>
+        <View
+          style={[
+            styles.composer,
+            Platform.OS === 'android' && keyboardInset > 0 && !didResizeWindow
+              ? { marginBottom: Math.max(0, keyboardInset - 64) }
+              : null,
+          ]}
+        >
           <Pressable
             onPress={toggleVoiceInput}
             style={[styles.micBtn, isListening && styles.micBtnActive]}

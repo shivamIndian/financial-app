@@ -36,7 +36,7 @@ export class ApiClientError extends Error {
 
 let refreshPromise: Promise<string | null> | null = null;
 
-async function attemptTokenRefresh(): Promise<string | null> {
+export async function attemptTokenRefresh(): Promise<string | null> {
   if (refreshPromise) return refreshPromise;
 
   refreshPromise = (async () => {

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -26,6 +25,7 @@ import { NemoCard } from '../../src/components/ui/NemoCard';
 import { DataBadge } from '../../src/components/ui/StateView';
 import { ApiClientError } from '../../src/services/api';
 import { financeService } from '../../src/services/financeService';
+import { useKeyboardInset } from '../../src/hooks/useKeyboardInset';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 import { formatCurrency } from '../../src/utils/format';
 
@@ -34,6 +34,7 @@ type UploadPhase = 'IDLE' | 'SELECTED' | 'UPLOADING' | 'PROCESSING' | 'REVIEW' |
 export default function StatementUploadScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const keyboardInset = useKeyboardInset();
 
   const [phase, setPhase] = useState<UploadPhase>('IDLE');
   const [selectedAsset, setSelectedAsset] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
@@ -60,23 +61,20 @@ export default function StatementUploadScreen() {
     if (!selectedAsset) return;
     setErrorMessage(null);
     setPhase('UPLOADING');
-    setUploadProgressPct(35);
+    setUploadProgressPct(20);
 
     try {
-      const formData = new FormData();
-      if (Platform.OS === 'web' && (selectedAsset as any).file) {
-        formData.append('file', (selectedAsset as any).file);
-      } else {
-        formData.append('file', {
-          uri: selectedAsset.uri,
-          name: selectedAsset.name || 'statement.pdf',
-          type: selectedAsset.mimeType || 'application/pdf',
-        } as any);
-      }
-
+      const data = await financeService.uploadStatementFile({
+        uri: selectedAsset.uri,
+        name: selectedAsset.name || 'statement.pdf',
+        mimeType: selectedAsset.mimeType || 'application/pdf',
+        webFile: (selectedAsset as any).file,
+        onProgress: (pct) => {
+          setUploadProgressPct(pct);
+          if (pct >= 70) setPhase('PROCESSING');
+        },
+      });
       setPhase('PROCESSING');
-      setUploadProgressPct(75);
-      const data = await financeService.uploadStatementPdf(formData);
       setUploadProgressPct(100);
       setResult(data);
 
@@ -93,7 +91,8 @@ export default function StatementUploadScreen() {
       setErrorMessage(
         err instanceof ApiClientError
           ? err.message
-          : 'Failed to upload PDF statement. Check your connection and file format.',
+          : (err as Error)?.message ||
+              'Failed to upload PDF statement. Check your connection and file format.',
       );
     }
   };
@@ -144,8 +143,12 @@ export default function StatementUploadScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.scroll}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: spacing.xl + keyboardInset }]}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+      >
         <Pressable onPress={() => router.back()} style={styles.backRow}>
           <Ionicons name="arrow-back" size={20} color={colors.navy} />
           <Text style={styles.backText}>Back</Text>

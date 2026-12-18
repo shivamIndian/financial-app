@@ -24,11 +24,13 @@ import { NemoInput } from '../../src/components/ui/NemoInput';
 import { DataBadge, StateView } from '../../src/components/ui/StateView';
 import { financeService } from '../../src/services/financeService';
 import { scheduleLocalReminderNotification } from '../../src/services/notificationsHelper';
+import { useKeyboardInset } from '../../src/hooks/useKeyboardInset';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 import { formatCurrency, formatShortDate } from '../../src/utils/format';
 
 export default function PlanScreen() {
   const queryClient = useQueryClient();
+  const keyboardInset = useKeyboardInset();
   const [tab, setTab] = useState<'BUDGETS' | 'GOALS'>('BUDGETS');
 
   // Budget Modal
@@ -345,8 +347,9 @@ export default function PlanScreen() {
 
       {/* Budget Modal */}
       <Modal visible={budgetModal} animationType="slide" transparent>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardInset }]}>
           <View style={styles.modalSheet}>
+            <ScrollView keyboardShouldPersistTaps="handled">
             <Text style={styles.modalTitle}>Set Category Budget</Text>
             <View style={styles.chipWrap}>
               {EXPENSE_CATEGORIES.map((c) => (
@@ -390,14 +393,16 @@ export default function PlanScreen() {
                 onPress={() => upsertBudgetMutation.mutate()}
               />
             </View>
+            </ScrollView>
           </View>
         </View>
       </Modal>
 
       {/* Goal Modal */}
       <Modal visible={goalModal} animationType="slide" transparent>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardInset }]}>
           <View style={styles.modalSheet}>
+            <ScrollView keyboardShouldPersistTaps="handled">
             <Text style={styles.modalTitle}>
               {editingGoalId ? 'Edit Savings Goal' : 'Create Savings Goal'}
             </Text>
@@ -442,13 +447,14 @@ export default function PlanScreen() {
                 onPress={() => saveGoalMutation.mutate()}
               />
             </View>
+            </ScrollView>
           </View>
         </View>
       </Modal>
 
       {/* Contribute Modal */}
       <Modal visible={Boolean(contribGoal)} animationType="fade" transparent>
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { paddingBottom: keyboardInset }]}>
           <View style={styles.modalSheet}>
             <Text style={styles.modalTitle}>Add to {contribGoal?.name}</Text>
             <NemoInput

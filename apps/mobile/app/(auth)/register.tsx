@@ -20,12 +20,14 @@ import { NemoCard } from '../../src/components/ui/NemoCard';
 import { NemoInput } from '../../src/components/ui/NemoInput';
 import { ApiClientError } from '../../src/services/api';
 import { authService } from '../../src/services/authService';
+import { useKeyboardInset } from '../../src/hooks/useKeyboardInset';
 import { colors, radii, spacing, typography } from '../../src/theme/tokens';
 
 type RegisterForm = z.infer<typeof registerSchema>;
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const keyboardInset = useKeyboardInset();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -67,8 +69,9 @@ export default function RegisterScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: spacing.xl + keyboardInset }]}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
         >
           <Pressable onPress={() => router.back()} style={styles.backLink}>
             <Text style={styles.backText}>← Back</Text>
