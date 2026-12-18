@@ -1,0 +1,21 @@
+{
+  "name": "nemo-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nemo - Your AI Financial Companion monorepo",
+  "scripts": {
+    "build:shared": "npm --workspace=@nemo/shared run build",
+    "dev:backend": "npm --workspace=@nemo/backend run start:dev",
+    "build:backend": "npm --workspace=@nemo/backend run build",
+    "test:backend": "npm --workspace=@nemo/backend run test",
+    "dev:mobile": "npm --workspace=@nemo/mobile run start",
+    "prisma:generate": "npm --workspace=@nemo/backend run prisma:generate",
+    "prisma:migrate": "npm --workspace=@nemo/backend run prisma:migrate",
+    "prisma:seed": "npm --workspace=@nemo/backend run prisma:seed"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/backend",
+    "apps/mobile"
+  ]
+}

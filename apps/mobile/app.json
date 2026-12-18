@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Nemo - AI Financial Companion",
+    "slug": "nemo-financial-companion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "nemo",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#0F1D3A",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nemo.financialcompanion"
+    },
+    "android": {
+      "package": "com.nemo.financialcompanion",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F1D3A"
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "color": "#14B8A6"
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
