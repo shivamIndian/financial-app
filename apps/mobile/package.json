@@ -8,7 +8,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eas-build-post-install": "cd ../.. && npm run build:shared"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",
@@ -42,7 +43,7 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
-    "@types/react": "~19.1.1",
-    "typescript": "^5.7.3"
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
   }
 }
