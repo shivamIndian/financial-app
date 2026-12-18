@@ -8,7 +8,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/src/main",
-    "start:render": "npx prisma migrate deploy && node dist/prisma/seed.js && node dist/src/main",
+    "start:render": "echo [render] migrating... && prisma migrate deploy && echo [render] seeding... && node dist/prisma/seed.js && echo [render] starting server... && node dist/src/main",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
