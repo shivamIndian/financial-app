@@ -8,6 +8,6 @@ import { NemoAiService } from './nemo-ai.service';
   imports: [DashboardModule],
   controllers: [NemoAiController],
   providers: [NemoAiService, AiProviderService],
-  exports: [NemoAiService],
+  exports: [NemoAiService, AiProviderService],
 })
 export class NemoAiModule {}

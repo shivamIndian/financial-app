@@ -23,12 +23,18 @@ export class AiProviderService {
     return 'demo';
   }
 
-  async completeWithProvider(messages: LlmTurnMessage[]): Promise<{
+  async completeWithProvider(
+    messages: LlmTurnMessage[],
+    options?: { maxTokens?: number; temperature?: number },
+  ): Promise<{
     content: string;
     isDemoFallback: boolean;
   } | null> {
     const mode = this.getActiveProviderMode();
     if (mode === 'demo') return null;
+
+    const maxTokens = options?.maxTokens ?? 450;
+    const temperature = options?.temperature ?? 0.3;
 
     if (mode === 'openai') {
       const apiKey = this.configService.get<string>('OPENAI_API_KEY', '');
@@ -43,8 +49,8 @@ export class AiProviderService {
           body: JSON.stringify({
             model,
             messages,
-            temperature: 0.3,
-            max_tokens: 450,
+            temperature,
+            max_tokens: maxTokens,
           }),
         });
         if (!res.ok) {
@@ -82,7 +88,7 @@ export class AiProviderService {
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: systemMsg }] },
               contents: chatContents,
-              generationConfig: { temperature: 0.3, maxOutputTokens: 450 },
+              generationConfig: { temperature, maxOutputTokens: maxTokens },
             }),
           },
         );
